@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Monitor de Vibraciones - ESP32</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f2f2f2;
+  text-align: center;
+}
+
+.card {
+  background-color: #ffffff;
+  width: 320px;
+  margin: auto;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #aaa;
+}
+
+.valor {
+  font-size: 20px;
+  margin: 8px 0;
+}
+
+.alarma {
+  color: red;
+  font-weight: bold;
+}
+
+.normal {
+  color: green;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Monitor de Vibraciones del Motor</h2>
+
+<div class="card">
+  <p class="valor">AX: <span id="ax">0</span></p>
+  <p class="valor">AY: <span id="ay">0</span></p>
+  <p class="valor">AZ: <span id="az">0</span></p>
+  <p class="valor">Vibración: <span id="vib">0</span> m/s²</p>
+  <p class="valor">
+    Estado:
+    <span id="estado" class="normal">NORMAL</span>
+  </p>
+</div>
+
+<script>
+// 🔴 CAMBIA ESTA IP POR LA DE TU ESP32
+const ESP32_IP = "http://192.168.100.149";
+
+function actualizarDatos() {
+  fetch(ESP32_IP + "/data")
+    .then(response => response.json())
+    .then(data => {
+      document.getElementById("ax").innerText = data.ax;
+      document.getElementById("ay").innerText = data.ay;
+      document.getElementById("az").innerText = data.az;
+      document.getElementById("vib").innerText = data.vib;
+
+      const estado = document.getElementById("estado");
+      estado.innerText = data.estado;
+      estado.className = data.estado === "ALARMA" ? "alarma" : "normal";
+    })
+    .catch(error => {
+      console.log("Error al obtener datos:", error);
+    });
+}
+
+// Actualiza cada 1 segundo
+setInterval(actualizarDatos, 1000);
+</script>
+
+</body>
+</html>
